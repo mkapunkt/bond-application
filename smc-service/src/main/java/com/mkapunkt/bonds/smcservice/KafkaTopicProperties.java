@@ -1,0 +1,6 @@
+package com.mkapunkt.bonds.smcservice;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties(prefix = "app.kafka.topics")
+public record KafkaTopicProperties(String requestTopic, String responseTopic) {}

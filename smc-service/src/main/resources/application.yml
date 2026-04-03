@@ -1,0 +1,31 @@
+app:
+  kafka:
+    topics:
+      request-topic: request-topic
+      response-topic: response-topic
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/bonds?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations:
+        - classpath:sql/smc-processed-event-table.sql
+  kafka:
+    listener:
+      concurrency: 3
+    consumer:
+      group-id: smc-group
+      auto-offset-reset: earliest
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.example.smcservice.BondUpdateRequest
+        spring.json.use.type.headers: false

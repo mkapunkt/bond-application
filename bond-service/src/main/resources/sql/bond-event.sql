@@ -1,0 +1,11 @@
+CREATE TABLE bond_event
+(
+    id      BIGINT AUTO_INCREMENT PRIMARY KEY,
+    bond_id VARCHAR(100) NOT NULL,
+    payload TEXT        NOT NULL,
+    status  VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_outbox_status ON bond_event (status);

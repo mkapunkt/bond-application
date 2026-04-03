@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+
+  mysql:
+    image: mysql:8
+    container_name: mysql-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: bonds
+    ports:
+      - "3306:3306"   # 🔥 expose to localhost
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  kafka:
+    image: bitnami/kafka:latest
+    container_name: kafka-dev
+    environment:
+      - KAFKA_CFG_NODE_ID=1
+      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+
+      # 🔥 REQUIRED FOR KRAFT
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka-dev:9093
+
+      # 🔥 LISTENERS (must include CONTROLLER)
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+
+      # 🔥 MAP REQUIRED (fixes your error)
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+
+      # 🔥 CONTROLLER NAME MUST MATCH
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+
+      # 🔥 EXTERNAL ACCESS
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+
+      # 🔥 REQUIRED
+      - KAFKA_KRAFT_CLUSTER_ID=abcdefghijklmnopqrstuv
+
+    ports:
+      - "9092:9092"
+
+volumes:
+  mysql-data:
+  kafka-data:

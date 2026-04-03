@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: bonds-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/bonds?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: never
+      schema-locations:
+        - classpath:sql/bond-table.sql
+        - classpath:sql/bond-update-request-table.sql
+        - classpath:sql/bond-event.sql
+  jpa:
+    hibernate:
+      ddl-auto: validate   # use validate (schema managed via SQL/Flyway)
+#    show-sql: true
+#    properties:
+#      hibernate:
+#        format_sql: true
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: bonds-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 10
+      properties:
+        enable.idempotence: true
+
+# =========================
+# APP CUSTOM CONFIG
+# =========================
+app:
+  kafka:
+    topics:
+      request-topic: request-topic
+      response-topic: response-topic
+
+  outbox:
+    publish-interval-seconds: 20   # matches @Scheduled delay
+    batch-size: 50              # optional (if you batch later)
+
+# =========================
+# LOGGING
+# =========================
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.springframework.kafka: INFO
+server:
+  port: 8081
