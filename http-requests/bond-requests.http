@@ -1,0 +1,14 @@
+POST http://localhost:8081/api/bonds
+Content-Type: application/json
+
+{
+  "price": 10.0
+}
+
+###
+PUT http://localhost:8081/api/bonds/23a7b305-4092-4422-a7e9-961c17136bfe
+Content-Type: application/json
+
+{
+  "price": 25.00
+}
